@@ -1,0 +1,29 @@
+---
+import { getCollection } from 'astro:content';
+import readingEntries from '../data/reading.json';
+import { withBase } from '../utils/url';
+
+interface Props {
+	active: 'writing' | 'reading';
+}
+
+const { active } = Astro.props;
+const writingCount = (await getCollection('writing', ({ data }) => !data.draft)).length;
+const readingCount = readingEntries.length;
+---
+
+<header class="hero" transition:name="site-hero" transition:animate="none">
+	<h1>
+		<span class="ln"><span>Franz</span></span>
+		<span class="ln"><span>Manifesto</span></span>
+	</h1>
+	<p class="lede">Ideas, implementations, and the things I read along the way.</p>
+	<nav class="main-nav" aria-label="Primary sections">
+		<a href={withBase('/')} aria-current={active === 'writing' ? 'page' : undefined}>
+			Writing<sup>{writingCount}</sup>
+		</a>
+		<a href={withBase('/reading')} aria-current={active === 'reading' ? 'page' : undefined}>
+			Reading<sup>{readingCount}</sup>
+		</a>
+	</nav>
+</header>

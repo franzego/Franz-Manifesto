@@ -1,0 +1,231 @@
+[
+  {
+    "type": "papers",
+    "month": "2026-10",
+    "t": "Efficient Memory Management for Large Language Model Serving with PagedAttention",
+    "by": "Kwon et al., 2023",
+    "url": "https://arxiv.org/abs/2309.06180",
+    "reads": 1,
+    "postSlug": "kv-cache-paged-attention"
+  },
+  {
+    "type": "papers",
+    "month": "2026-10",
+    "t": "AIBrix: Towards Scalable, Cost-Effective Large Language Model Inference Infrastructure",
+    "by": "The AIBrix Team, 2025",
+    "url": "https://arxiv.org/abs/2504.03648",
+    "reads": 1
+  },
+  {
+    "type": "papers",
+    "month": "2026-10",
+    "t": "SGLang: Efficient Execution of Structured Language Model Programs",
+    "by": "Zheng et al., 2023",
+    "url": "https://arxiv.org/abs/2312.07104",
+    "reads": 1
+  },
+  {
+    "type": "papers",
+    "month": "2026-10",
+    "t": "What every systems programmer should know about concurrency",
+    "by": "Matt Kline, 2017",
+    "url": "https://bitbashing.io/concurrency-primer.html",
+    "reads": 1,
+    "postSlug": "lock-free-queues-go"
+  },
+  {
+    "type": "papers",
+    "month": "2026-09",
+    "t": "BERT: Pre-training of Deep Bidirectional Transformers",
+    "by": "Devlin et al., 2018",
+    "url": "https://arxiv.org/abs/1810.04805",
+    "reads": 3,
+    "built": true
+  },
+  {
+    "type": "papers",
+    "month": "2026-09",
+    "t": "An O(1) algorithm for implementing the LFU cache eviction scheme",
+    "by": "Matani et al., 2021",
+    "url": "https://arxiv.org/abs/2110.11602",
+    "reads": 1,
+    "postSlug": "o1-lfu-cache-invariants"
+  },
+  {
+    "type": "papers",
+    "month": "2026-09",
+    "t": "An overview of data warehousing and OLAP technology",
+    "by": "Chaudhuri & Dayal, 1997",
+    "url": "https://dl.acm.org/doi/10.1145/248603.248616",
+    "reads": 1
+  },
+  {
+    "type": "papers",
+    "month": "2026-09",
+    "t": "Ubiquitous B-Tree",
+    "by": "Comer, 1979",
+    "url": "https://dl.acm.org/doi/10.1145/356770.356776",
+    "reads": 1
+  },
+  {
+    "type": "papers",
+    "month": "2026-08",
+    "t": "Adam: A Method for Stochastic Optimization",
+    "by": "Kingma & Ba, 2014",
+    "url": "https://arxiv.org/abs/1412.6980",
+    "reads": 1
+  },
+  {
+    "type": "papers",
+    "month": "2026-11",
+    "t": "ORCA: Progressive Heuristic Generation and Knowledge Transfer for Reasoning in Small Language Models",
+    "by": "Microsoft, 2024",
+    "url": "https://arxiv.org/abs/2305.03720",
+    "reads": 1
+  },
+  {
+    "type": "papers",
+    "month": "2026-11",
+    "t": "Attention Is All You Need",
+    "by": "Vaswani et al., 2017",
+    "url": "https://arxiv.org/abs/1706.03762",
+    "reads": 1
+  },
+  {
+    "type": "papers",
+    "month": "2026-11",
+    "t": "FlashAttention: Fast and Memory-Efficient Exact Attention via IO-Aware Kernel Design",
+    "by": "Dao et al., 2023",
+    "url": "https://arxiv.org/abs/2205.14135",
+    "reads": 1
+  },
+  {
+    "type": "articles",
+    "month": "2026-11",
+    "t": "All About Transformer Inference",
+    "by": "Austin et al., 2025",
+    "url": "https://jax-ml.github.io/scaling-book/inference/#tricks-for-improving-generation-throughput-and-latency",
+    "reads": 1
+  },
+  {
+    "type": "articles",
+    "month": "2026-11",
+    "t": "Transformer Inference Arithmetic",
+    "by": "Kipp-Martin, 2024",
+    "url": "https://kipp.ly/p/transformer-inference-arithmetic",
+    "reads": 1,
+    "postSlug": "transformer-inference-arithmetic"
+  },
+  {
+    "type": "articles",
+    "month": "2026-11",
+    "t": "LLM Inference Performance Engineering Best Practices",
+    "by": "Databricks, 2024",
+    "url": "https://www.databricks.com/blog/llm-inference-performance-engineering-best-practices",
+    "reads": 1
+  },
+  {
+    "type": "articles",
+    "month": "2026-11",
+    "t": "Anatomy of vLLM",
+    "by": "vLLM Team, 2025",
+    "url": "https://vllm.ai/blog/2025-09-05-anatomy-of-vllm#speculative-decoding",
+    "reads": 1
+  },
+  {
+    "type": "articles",
+    "month": "2026-10",
+    "t": "Life of an inference request (vLLM V1): How LLMs are served efficiently at scale",
+    "by": "Junhao Li, 2025",
+    "url": "https://www.ubicloud.com/blog/life-of-an-inference-request-vllm-v1",
+    "reads": 1
+  },
+  {
+    "type": "articles",
+    "month": "2026-10",
+    "t": "The Architecture of Open Source Applications",
+    "by": "Amy Brown & Greg Wilson, 2011–2012",
+    "url": "https://aosabook.org/en/index.html",
+    "reads": 1
+  },
+  {
+    "type": "articles",
+    "month": "2026-10",
+    "t": "Intro to CUDA C++",
+    "by": "NVIDIA, 2026",
+    "url": "https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/intro-to-cuda-cpp.html",
+    "reads": 1
+  },
+  {
+    "type": "articles",
+    "month": "2026-10",
+    "t": "Notes on Distributed Systems for Young Bloods",
+    "by": "Jeff Hodges, 2013",
+    "url": "https://www.somethingsimilar.com/2013/01/14/notes-on-distributed-systems-for-young-bloods/",
+    "reads": 1
+  },
+  {
+    "type": "articles",
+    "month": "2026-09",
+    "t": "Reflections on Trusting Trust",
+    "by": "Ken Thompson, 1984",
+    "url": "",
+    "reads": 1
+  },
+  {
+    "type": "blogs",
+    "month": "2026-10",
+    "t": "Unlocking Performance: A Guide to Lock-Free Data Structures in Go",
+    "by": "Nathan B. Crocker, 2024",
+    "url": "https://medium.com/@nathanbcrocker/unlocking-performance-a-guide-to-lock-free-data-structures-in-go-924344cb3774",
+    "reads": 1
+  },
+  {
+    "type": "blogs",
+    "month": "2026-10",
+    "t": "Learning Inference: A case study for beginners",
+    "by": "Abhijith Neil Abraham, 2026",
+    "url": "https://medium.com/@abhijithneilabraham/learning-inference-a-case-study-for-beginners-3eb9b2309226",
+    "reads": 1
+  },
+  {
+    "type": "blogs",
+    "month": "2026-10",
+    "t": "Scaling PostgreSQL to power 800 million ChatGPT users",
+    "by": "Bohan Zhang, 2026",
+    "url": "https://openai.com/index/scaling-postgresql/",
+    "reads": 1
+  },
+  {
+    "type": "blogs",
+    "month": "2026-10",
+    "t": "Day 48: System Design Concept :Cache Invalidation Strategies",
+    "by": "CoVaib DeepLearn, 2025",
+    "url": "https://medium.com/@shivanimutke2501/day-48-system-design-concept-cache-invalidation-strategies-de15e32020cf",
+    "reads": 1
+  },
+  {
+    "type": "blogs",
+    "month": "2026-09",
+    "t": "Lil’Log: Attention? Attention!",
+    "by": "Lilian Weng",
+    "url": "https://lilianweng.github.io/",
+    "reads": 2
+  },
+  {
+    "type": "blogs",
+    "month": "2026-09",
+    "t": "❄️ ICE Candidates (Host, Reflexive, Relay) — A Beginner-Friendly Explanation",
+    "by": "Jothiprakash, 2025",
+    "url": "https://medium.com/@jothiprakash888/%EF%B8%8F-ice-candidates-host-reflexive-relay-a-beginner-friendly-explanation-83122686ff85",
+    "reads": 1
+  },
+  {
+    "type": "blogs",
+    "month": "2026-09",
+    "t": "Understanding the Decorator Design Pattern in Go: A Practical Guide",
+    "by": "Priyank Chheda, 2026",
+    "url": "https://medium.com/design-bootcamp/understanding-the-decorator-design-pattern-in-go-a-practical-guide-493b4048f953",
+    "reads": 1
+  }
+]

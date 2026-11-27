@@ -1,0 +1,94 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import 'katex/dist/katex.min.css';
+import '../styles/global.css';
+import { withBase } from '../utils/url';
+
+interface Props {
+	title: string;
+	description?: string;
+}
+
+const {
+	title,
+	description = 'Ideas, implementations, and the things I read along the way.',
+} = Astro.props;
+---
+
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		<link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+		<link rel="alternate" type="application/rss+xml" title="Franz Manifesto" href={withBase('/rss.xml')} />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap"
+			rel="stylesheet"
+		/>
+		<ClientRouter />
+		<script is:inline>
+			(function () {
+				var root = document.documentElement;
+				var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+				if (reduced || window.__fmEntered) {
+					root.removeAttribute('data-motion');
+					root.classList.remove('is-initial-load');
+					return;
+				}
+				root.classList.add('is-initial-load');
+				root.setAttribute('data-motion', 'pending');
+
+				var reveal = function () {
+					if (root.getAttribute('data-motion') === 'ready') return;
+					requestAnimationFrame(function () {
+						requestAnimationFrame(function () {
+							root.setAttribute('data-motion', 'ready');
+							window.__fmEntered = true;
+							setTimeout(function () {
+								root.classList.remove('is-initial-load');
+								root.removeAttribute('data-motion');
+							}, 1400);
+						});
+					});
+				};
+
+				var timeout = new Promise(function (resolve) {
+					setTimeout(resolve, 180);
+				});
+				var fontsReady =
+					document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+				Promise.race([fontsReady, timeout]).then(reveal);
+				setTimeout(reveal, 500);
+			})();
+		</script>
+		<noscript>
+			<style>
+				html[data-motion="pending"] * {
+					opacity: 1 !important;
+					transform: none !important;
+				}
+			</style>
+		</noscript>
+	</head>
+	<body>
+		<div class="wrap">
+			<slot />
+		</div>
+		<script is:inline>
+			document.addEventListener('astro:before-swap', function (ev) {
+				var doc = ev.newDocument && ev.newDocument.documentElement;
+				if (doc) {
+					doc.classList.remove('is-initial-load');
+					doc.removeAttribute('data-motion');
+				}
+				document.documentElement.classList.remove('is-initial-load');
+				document.documentElement.removeAttribute('data-motion');
+			});
+		</script>
+	</body>
+</html>

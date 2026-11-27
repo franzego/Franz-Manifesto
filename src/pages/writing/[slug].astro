@@ -1,0 +1,226 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import readingEntries from '../../data/reading.json';
+import { withBase } from '../../utils/url';
+import { estimateReadingTime, formatShortDate } from '../../utils/readingTime';
+
+interface ReadingEntry {
+	type: string;
+	month: string;
+	t: string;
+	by?: string;
+	url?: string;
+	reads: number;
+	built?: boolean;
+	postSlug?: string;
+}
+
+export async function getStaticPaths() {
+	const posts = (await getCollection('writing', ({ data }) => !data.draft)).sort(
+		(a, b) => b.data.date.getTime() - a.data.date.getTime()
+	);
+
+	return posts.map((post, idx) => ({
+		params: { slug: post.id },
+		props: {
+			post,
+			nextPost: posts.length > 1 ? posts[(idx + 1) % posts.length] : null,
+		},
+	}));
+}
+
+const { post, nextPost } = Astro.props;
+const { Content, headings } = await render(post);
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const readTime = estimateReadingTime(post.body);
+const formattedDate = formatShortDate(post.data.date);
+
+const entries = readingEntries as ReadingEntry[];
+const totalReadingCount = entries.length;
+const matchedReading = post.data.readingRef
+	? entries.find((e) => e.t === post.data.readingRef)
+	: undefined;
+---
+
+<BaseLayout title={`${post.data.title} — Franz Manifesto`} description={post.data.thesis}>
+	<div class="read-progress" id="read-progress" aria-hidden="true"></div>
+
+	<div class="article-topbar">
+		<a class="back-link" href={withBase('/')}>← Writing</a>
+		<nav class="compact-nav" aria-label="Primary sections">
+			<a class="brand-link" href={withBase('/')}>Franz Manifesto</a>
+			<a href={withBase('/reading')}>Reading<sup>{totalReadingCount}</sup></a>
+		</nav>
+	</div>
+
+	<article transition:name="page-main">
+		<header class="article-header stagger-item" style="--i: 0">
+			<p class="eyebrow">
+				{formattedDate} · {readTime}
+			</p>
+			<h1>{post.data.title}</h1>
+			<p class="article-standfirst">{post.data.thesis}</p>
+			<div class="article-meta">
+				<span>By Franz</span>
+				{matchedReading && (
+					<>
+						<span>·</span>
+						<span>
+							Based on:{' '}
+							<a
+								class="based-on-link"
+								href={`${withBase('/reading')}?highlight=${encodeURIComponent(matchedReading.t)}`}
+							>
+								{matchedReading.t}
+								{matchedReading.by ? ` (${matchedReading.by})` : ''}
+							</a>
+						</span>
+					</>
+				)}
+			</div>
+		</header>
+
+		<div class="article-grid stagger-item" style="--i: 1">
+			{tocHeadings.length > 0 ? (
+				<aside class="toc" aria-label="Table of contents">
+					<p class="toc-label">Contents</p>
+					<ol>
+						{tocHeadings.map((h, i) => (
+							<li>
+								<a
+									href={`#${h.slug}`}
+									class={`${h.depth === 3 ? 'depth-3 ' : ''}${i === 0 ? 'active' : ''}`}
+								>
+									{h.text}
+								</a>
+							</li>
+						))}
+					</ol>
+				</aside>
+			) : (
+				<div aria-hidden="true"></div>
+			)}
+
+			<div class="prose">
+				<Content />
+			</div>
+		</div>
+
+		<div class="article-footer stagger-item" style="--i: 2">
+			{matchedReading && (
+				<div class="ref-card">
+					<div>
+						<small>Referenced from Reading Log</small>
+						<strong>{matchedReading.t}</strong>
+						{matchedReading.by ? ` — ${matchedReading.by}` : ''}
+					</div>
+					<a
+						class="read-cta"
+						href={`${withBase('/reading')}?highlight=${encodeURIComponent(matchedReading.t)}`}
+					>
+						Inspect in Reading <span class="arrow">→</span>
+					</a>
+				</div>
+			)}
+
+			<div class="next-row">
+				<a class="back-link" href={withBase('/')}>← Back to Writing</a>
+				{nextPost && (
+					<a class="read-cta" href={withBase(`/writing/${nextPost.id}`)}>
+						Next: {nextPost.data.title} <span class="arrow">→</span>
+					</a>
+				)}
+			</div>
+		</div>
+	</article>
+
+	<SiteFooter />
+</BaseLayout>
+
+<script>
+	function initArticlePage() {
+		// 1. Reading progress hairline
+		const bar = document.getElementById('read-progress');
+		const updateProgress = () => {
+			if (!bar) return;
+			const doc = document.documentElement;
+			const max = doc.scrollHeight - window.innerHeight;
+			const p = max > 0 ? Math.min(Math.max(window.scrollY / max, 0), 1) : 0;
+			bar.style.transform = `scaleX(${p})`;
+		};
+		if (bar) {
+			updateProgress();
+			window.addEventListener('scroll', updateProgress, { passive: true });
+		}
+
+		// 2. Sticky TOC active section highlight
+		const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.toc a'));
+		if (tocLinks.length) {
+			const targets = tocLinks
+				.map((a) => {
+					const id = a.getAttribute('href')?.slice(1);
+					return id ? document.getElementById(id) : null;
+				})
+				.filter((el): el is HTMLElement => Boolean(el));
+
+			const observer = new IntersectionObserver(
+				(entries) => {
+					entries.forEach((entry) => {
+						if (entry.isIntersecting) {
+							tocLinks.forEach((link) => {
+								link.classList.toggle(
+									'active',
+									link.getAttribute('href') === `#${entry.target.id}`
+								);
+							});
+						}
+					});
+				},
+				{ rootMargin: '-15% 0px -70% 0px' }
+			);
+			targets.forEach((el) => observer.observe(el));
+		}
+
+		// 3. Enhance Shiki code blocks with language header + Copy button
+		const pres = Array.from(document.querySelectorAll<HTMLPreElement>('.prose pre.astro-code'));
+		pres.forEach((pre) => {
+			if (pre.parentElement?.classList.contains('code-shell')) return;
+			const lang = pre.getAttribute('data-language') || 'text';
+			const shell = document.createElement('div');
+			shell.className = 'code-shell';
+
+			const head = document.createElement('div');
+			head.className = 'code-head';
+
+			const label = document.createElement('span');
+			label.textContent = lang;
+
+			const btn = document.createElement('button');
+			btn.type = 'button';
+			btn.className = 'copy-btn';
+			btn.textContent = 'Copy';
+			btn.addEventListener('click', () => {
+				const text = pre.innerText;
+				if (navigator.clipboard && navigator.clipboard.writeText) {
+					navigator.clipboard.writeText(text).catch(() => {});
+				}
+				btn.textContent = 'Copied';
+				setTimeout(() => {
+					btn.textContent = 'Copy';
+				}, 1400);
+			});
+
+			head.appendChild(label);
+			head.appendChild(btn);
+
+			pre.classList.add('in-shell');
+			pre.parentNode?.insertBefore(shell, pre);
+			shell.appendChild(head);
+			shell.appendChild(pre);
+		});
+	}
+
+	document.addEventListener('astro:page-load', initArticlePage);
+</script>

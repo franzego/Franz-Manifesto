@@ -1,0 +1,37 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroHeader from '../components/HeroHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { withBase } from '../utils/url';
+import { estimateReadingTime, formatShortDate } from '../utils/readingTime';
+
+const posts = (await getCollection('writing', ({ data }) => !data.draft)).sort(
+	(a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+---
+
+<BaseLayout title="Franz Manifesto">
+	<HeroHeader active="writing" />
+	<main transition:name="page-main" aria-label="All writing">
+		{posts.length === 0 ? (
+			<p class="lede">Nothing published yet.</p>
+		) : (
+			posts.map((post, i) => (
+				<article class="stream-row stagger-item" style={`--i: ${i}`}>
+					<div class="stream-date">
+						{formatShortDate(post.data.date)}
+						<span>{estimateReadingTime(post.body)}</span>
+					</div>
+					<div class="stream-body">
+						<a class="t" href={withBase(`/writing/${post.id}`)}>
+							{post.data.title}
+						</a>
+						<div class="n">{post.data.thesis}</div>
+					</div>
+				</article>
+			))
+		)}
+	</main>
+	<SiteFooter />
+</BaseLayout>

@@ -1,0 +1,160 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroHeader from '../components/HeroHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import rawEntries from '../data/reading.json';
+import { withBase } from '../utils/url';
+
+interface ReadingEntry {
+	type: 'papers' | 'articles' | 'blogs';
+	month: string;
+	t: string;
+	by?: string;
+	url?: string;
+	reads: number;
+	built?: boolean;
+	note?: string;
+	postSlug?: string;
+}
+
+const entries = rawEntries as ReadingEntry[];
+
+const MONTHS = [
+	'January',
+	'February',
+	'March',
+	'April',
+	'May',
+	'June',
+	'July',
+	'August',
+	'September',
+	'October',
+	'November',
+	'December',
+];
+
+const FILTERS: Array<[string, string, number]> = [
+	['all', 'All', entries.length],
+	['papers', 'Papers', entries.filter((e) => e.type === 'papers').length],
+	['articles', 'Articles', entries.filter((e) => e.type === 'articles').length],
+	['blogs', 'Blogs', entries.filter((e) => e.type === 'blogs').length],
+];
+
+const groups = new Map<string, ReadingEntry[]>();
+for (const entry of entries) {
+	const bucket = groups.get(entry.month) ?? [];
+	bucket.push(entry);
+	groups.set(entry.month, bucket);
+}
+
+const sortedMonths = Array.from(groups.keys()).sort().reverse();
+---
+
+<BaseLayout title="Reading — Franz Manifesto" description="Papers, articles, and blogs I read by month.">
+	<HeroHeader active="reading" />
+	<main transition:name="page-main">
+		<div class="sub-nav stagger-item" style="--i: 0" role="group" aria-label="Reading categories">
+			{FILTERS.map(([key, label, count]) => (
+				<button type="button" aria-pressed={key === 'all' ? 'true' : 'false'} data-rfilter={key}>
+					{label}<sup>{count}</sup>
+				</button>
+			))}
+		</div>
+
+		<div id="reading-list">
+			{sortedMonths.map((m, mi) => {
+				const [y, mm] = m.split('-');
+				const items = groups.get(m) ?? [];
+				return (
+					<section class="month stagger-item" style={`--i: ${mi + 1}`} data-month={m}>
+						<h2>
+							{MONTHS[Number(mm) - 1]}
+							<span>{y}</span>
+						</h2>
+						<ul class="clean-list">
+							{items.map((e) => (
+								<li data-type={e.type} data-entry-title={e.t}>
+									{e.url ? (
+										<a class="t" href={e.url} target="_blank" rel="noopener">
+											{e.t}
+										</a>
+									) : (
+										<span class="t">{e.t}</span>
+									)}
+									<div class="m">
+										{e.by ?? ''}
+										{e.postSlug ? (
+											<a class="built-link" href={withBase(`/writing/${e.postSlug}`)}>
+												{e.built ? 'Implemented → Read writeup' : 'Read writeup →'}
+											</a>
+										) : e.built ? (
+											<i>Implemented</i>
+										) : null}
+									</div>
+									{e.note && <div class="n">{e.note}</div>}
+									<div class="r">
+										<b>{e.reads}</b>
+										<small>{e.reads === 1 ? 'read' : 'reads'}</small>
+										<span class="plus" aria-hidden="true">+</span>
+									</div>
+								</li>
+							))}
+						</ul>
+					</section>
+				);
+			})}
+		</div>
+	</main>
+	<SiteFooter />
+</BaseLayout>
+
+<script>
+	function initReadingPage() {
+		const container = document.getElementById('reading-list');
+		if (!container) return;
+
+		const filterButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-rfilter]'));
+		const monthSections = Array.from(container.querySelectorAll<HTMLElement>('section.month'));
+
+		function applyFilter(filter: string) {
+			filterButtons.forEach((btn) => {
+				btn.setAttribute('aria-pressed', btn.dataset.rfilter === filter ? 'true' : 'false');
+			});
+
+			monthSections.forEach((section) => {
+				const items = Array.from(section.querySelectorAll<HTMLLIElement>('li[data-type]'));
+				let visibleCount = 0;
+				items.forEach((li) => {
+					const show = filter === 'all' || li.dataset.type === filter;
+					li.classList.toggle('is-hidden', !show);
+					if (show) visibleCount++;
+				});
+				section.classList.toggle('is-hidden', visibleCount === 0);
+			});
+		}
+
+		filterButtons.forEach((btn) => {
+			btn.addEventListener('click', () => {
+				applyFilter(btn.dataset.rfilter || 'all');
+			});
+		});
+
+		const params = new URLSearchParams(window.location.search);
+		const highlight = params.get('highlight');
+		if (highlight) {
+			applyFilter('all');
+			const target = Array.from(container.querySelectorAll<HTMLLIElement>('li[data-entry-title]')).find(
+				(li) => li.dataset.entryTitle === highlight
+			);
+			if (target) {
+				target.classList.add('reading-highlight');
+				requestAnimationFrame(() => {
+					target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+				});
+			}
+		}
+	}
+
+	document.addEventListener('astro:page-load', initReadingPage);
+</script>
