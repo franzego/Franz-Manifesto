@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import readingEntries from '../data/reading.json';
 import { withBase } from '../utils/url';
+import ThemeToggle from './ThemeToggle.astro';
 
 interface Props {
 	active: 'writing' | 'reading';
@@ -25,5 +26,6 @@ const readingCount = readingEntries.length;
 		<a href={withBase('/reading')} aria-current={active === 'reading' ? 'page' : undefined}>
 			Reading<sup>{readingCount}</sup>
 		</a>
+		<ThemeToggle />
 	</nav>
 </header>

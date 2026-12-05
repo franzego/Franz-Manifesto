@@ -2,18 +2,18 @@ import { defineConfig } from 'astro/config';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 
-const monochromeTheme = {
-	name: 'franz-monochrome',
+const monochromeLight = {
+	name: 'franz-monochrome-light',
 	type: 'light',
 	colors: {
-		'editor.background': '#f7f7f7',
-		'editor.foreground': '#111111',
+		'editor.background': '#e8e3d5',
+		'editor.foreground': '#161616',
 	},
 	tokenColors: [
 		{
 			scope: ['comment', 'punctuation.definition.comment'],
 			settings: {
-				foreground: '#7a7a7a',
+				foreground: '#76726a',
 				fontStyle: 'italic',
 			},
 		},
@@ -27,33 +27,90 @@ const monochromeTheme = {
 				'keyword.operator.new',
 			],
 			settings: {
-				foreground: '#000000',
+				foreground: '#161616',
 				fontStyle: 'bold',
 			},
 		},
 		{
 			scope: ['entity.name.function', 'support.function', 'entity.name.type', 'entity.name.class'],
 			settings: {
-				foreground: '#111111',
+				foreground: '#161616',
 				fontStyle: 'bold',
 			},
 		},
 		{
 			scope: ['string', 'constant.numeric', 'constant.language', 'constant.character'],
 			settings: {
-				foreground: '#3f3f3f',
+				foreground: '#423e38',
 			},
 		},
 		{
 			scope: ['punctuation', 'meta.brace', 'keyword.operator'],
 			settings: {
-				foreground: '#555555',
+				foreground: '#5c5851',
 			},
 		},
 		{
 			scope: ['variable', 'variable.parameter', 'support.variable'],
 			settings: {
-				foreground: '#1a1a1a',
+				foreground: '#161616',
+			},
+		},
+	],
+};
+
+const monochromeDark = {
+	name: 'franz-monochrome-dark',
+	type: 'dark',
+	colors: {
+		'editor.background': '#1a1a19',
+		'editor.foreground': '#f3f2ee',
+	},
+	tokenColors: [
+		{
+			scope: ['comment', 'punctuation.definition.comment'],
+			settings: {
+				foreground: '#8f8e89',
+				fontStyle: 'italic',
+			},
+		},
+		{
+			scope: [
+				'keyword',
+				'storage.type',
+				'storage.modifier',
+				'keyword.control',
+				'keyword.operator.logical',
+				'keyword.operator.new',
+			],
+			settings: {
+				foreground: '#ffffff',
+				fontStyle: 'bold',
+			},
+		},
+		{
+			scope: ['entity.name.function', 'support.function', 'entity.name.type', 'entity.name.class'],
+			settings: {
+				foreground: '#ffffff',
+				fontStyle: 'bold',
+			},
+		},
+		{
+			scope: ['string', 'constant.numeric', 'constant.language', 'constant.character'],
+			settings: {
+				foreground: '#c9c7c0',
+			},
+		},
+		{
+			scope: ['punctuation', 'meta.brace', 'keyword.operator'],
+			settings: {
+				foreground: '#a3a29c',
+			},
+		},
+		{
+			scope: ['variable', 'variable.parameter', 'support.variable'],
+			settings: {
+				foreground: '#f3f2ee',
 			},
 		},
 	],
@@ -66,7 +123,11 @@ export default defineConfig({
 		remarkPlugins: [remarkMath],
 		rehypePlugins: [rehypeKatex],
 		shikiConfig: {
-			theme: monochromeTheme,
+			themes: {
+				light: monochromeLight,
+				dark: monochromeDark,
+			},
+			defaultColor: false,
 			wrap: false,
 		},
 	},

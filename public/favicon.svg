@@ -1,5 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" fill="#ffffff"/>
-  <rect x="2" y="2" width="60" height="60" fill="none" stroke="#000000" stroke-width="2"/>
-  <text x="32" y="42" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="28" letter-spacing="-1" fill="#000000">FM</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    .bg { fill: #161616; }
+    .fg { fill: #f3f0e6; }
+    .dot { fill: #ff6b42; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #f3f0e6; }
+      .fg { fill: #161616; }
+      .dot { fill: #cf3518; }
+    }
+  </style>
+  <rect width="32" height="32" rx="7" class="bg"/>
+  <path class="fg" d="M7.2 7.5H21.6V11.3H20.3L19.6 9.5H12.2V15.1H17.6L18.1 13.7H19.2V18.4H18.1L17.6 17H12.2V22.9L14.3 23.3V24.5H7.2V23.3L9.2 22.9V9.1L7.2 8.7Z"/>
+  <circle class="dot" cx="22.1" cy="22.6" r="2.1"/>
 </svg>

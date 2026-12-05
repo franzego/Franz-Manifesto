@@ -22,7 +22,11 @@ const {
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 		<title>{title}</title>
 		<meta name="description" content={description} />
+		<meta name="theme-color" content="#f3f0e6" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#0c0c0c" media="(prefers-color-scheme: dark)" />
 		<link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+		<link rel="icon" type="image/png" sizes="180x180" href={withBase('/favicon.png')} />
+		<link rel="apple-touch-icon" href={withBase('/favicon.png')} />
 		<link rel="alternate" type="application/rss+xml" title="Franz Manifesto" href={withBase('/rss.xml')} />
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -30,6 +34,18 @@ const {
 			href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap"
 			rel="stylesheet"
 		/>
+		<script is:inline>
+			(function () {
+				var t;
+				try {
+					t = localStorage.theme;
+				} catch (e) {}
+				if (t !== 'dark' && t !== 'light') {
+					t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+				}
+				document.documentElement.dataset.theme = t;
+			})();
+		</script>
 		<ClientRouter />
 		<script is:inline>
 			(function () {
@@ -80,15 +96,53 @@ const {
 			<slot />
 		</div>
 		<script is:inline>
-			document.addEventListener('astro:before-swap', function (ev) {
-				var doc = ev.newDocument && ev.newDocument.documentElement;
-				if (doc) {
-					doc.classList.remove('is-initial-load');
-					doc.removeAttribute('data-motion');
+			(function () {
+				var syncThemeToggles = function () {
+					var dark = document.documentElement.dataset.theme === 'dark';
+					document.querySelectorAll('[data-theme-toggle]').forEach(function (btn) {
+						btn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+						if (btn.hasAttribute('data-label')) {
+							btn.textContent = dark ? 'Lights on' : 'Lights off';
+						}
+					});
+				};
+
+				if (!window.__fmThemeBound) {
+					window.__fmThemeBound = true;
+
+					document.addEventListener('click', function (e) {
+						var btn = e.target && e.target.closest ? e.target.closest('[data-theme-toggle]') : null;
+						if (!btn) return;
+						var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+						document.documentElement.dataset.theme = next;
+						try {
+							localStorage.theme = next;
+						} catch (err) {}
+						syncThemeToggles();
+						if (btn.classList.contains('qbtn')) {
+							btn.classList.remove('bump');
+							void btn.offsetWidth;
+							btn.classList.add('bump');
+						}
+					});
+
+					document.addEventListener('astro:before-swap', function (ev) {
+						var doc = ev.newDocument && ev.newDocument.documentElement;
+						var theme = document.documentElement.dataset.theme || 'light';
+						if (doc) {
+							doc.dataset.theme = theme;
+							doc.classList.remove('is-initial-load');
+							doc.removeAttribute('data-motion');
+						}
+						document.documentElement.classList.remove('is-initial-load');
+						document.documentElement.removeAttribute('data-motion');
+					});
+
+					document.addEventListener('astro:page-load', syncThemeToggles);
 				}
-				document.documentElement.classList.remove('is-initial-load');
-				document.documentElement.removeAttribute('data-motion');
-			});
+
+				syncThemeToggles();
+			})();
 		</script>
 	</body>
 </html>

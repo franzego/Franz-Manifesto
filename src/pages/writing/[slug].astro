@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
+import ThemeToggle from '../../components/ThemeToggle.astro';
 import readingEntries from '../../data/reading.json';
 import { withBase } from '../../utils/url';
 import { estimateReadingTime, formatShortDate } from '../../utils/readingTime';
@@ -52,6 +53,7 @@ const matchedReading = post.data.readingRef
 		<nav class="compact-nav" aria-label="Primary sections">
 			<a class="brand-link" href={withBase('/')}>Franz Manifesto</a>
 			<a href={withBase('/reading')}>Reading<sup>{totalReadingCount}</sup></a>
+			<ThemeToggle />
 		</nav>
 	</div>
 
