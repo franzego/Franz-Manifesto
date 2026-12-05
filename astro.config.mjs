@@ -60,8 +60,8 @@ const monochromeTheme = {
 };
 
 export default defineConfig({
-	site: 'https://franzego.github.io',
-	base: process.env.BASE_PATH || '/',
+	site: process.env.SITE_URL || 'https://franz-manifesto.brimble.app',
+	base: '/',
 	markdown: {
 		remarkPlugins: [remarkMath],
 		rehypePlugins: [rehypeKatex],

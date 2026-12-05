@@ -11,7 +11,7 @@ export async function GET(context: APIContext) {
 	return rss({
 		title: 'Franz Manifesto',
 		description: 'Ideas, implementations, and the things I read along the way.',
-		site: context.site ?? 'https://franzego.github.io',
+		site: context.site ?? 'https://franz-manifesto.brimble.app',
 		items: posts.map((post) => ({
 			title: post.data.title,
 			pubDate: post.data.date,

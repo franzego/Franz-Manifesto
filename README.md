@@ -54,6 +54,9 @@ Append an object to `src/data/reading.json`:
 - `type`: `"papers"` | `"articles"` | `"blogs"`
 - `postSlug` (optional): links the entry directly to `src/content/writing/<postSlug>.md`.
 
-## Deployment
+## Deployment (Brimble)
 
-Pushing to `main` triggers `.github/workflows/deploy.yml` to build with `BASE_PATH=/Franz-Manifesto` and deploy to GitHub Pages.
+- **Build Command:** `npm run build`
+- **Output Directory:** `dist`
+- **Node Version:** `22` (configured via `.nvmrc` and `package.json` `engines`)
+- **Optional Environment Variable:** set `SITE_URL` (for example `https://your-domain.com`) so canonical RSS URLs match your live domain.
