@@ -48,8 +48,7 @@
     "t": "An O(1) algorithm for implementing the LFU cache eviction scheme",
     "by": "Matani et al., 2021",
     "url": "https://arxiv.org/abs/2110.11602",
-    "reads": 1,
-    "postSlug": "o1-lfu-cache-invariants"
+    "reads": 1
   },
   {
     "type": "papers",
@@ -113,8 +112,7 @@
     "t": "Transformer Inference Arithmetic",
     "by": "Kipp-Martin, 2024",
     "url": "https://kipp.ly/p/transformer-inference-arithmetic",
-    "reads": 1,
-    "postSlug": "transformer-inference-arithmetic"
+    "reads": 1
   },
   {
     "type": "articles",
