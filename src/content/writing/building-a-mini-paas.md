@@ -8,7 +8,7 @@ Using Railway and subsequently Brimble made me curious about how deployments wor
 
 I wanted to make a stripped-down version of Railway or Brimble from scratch in Go ([`franzego/pAAs`](https://github.com/franzego/pAAs)). The idea was simple: it accepts a public GitHub URL (`main` branch), clones it, auto-detects the language and builds an image with Railpack, runs the container via Docker, routes traffic to `repo.localhost` via Caddy (just wanted to play with Caddy), and streams live deploy logs to the browser via SSE (SSE tech is so awesome). I also wanted it to have zero-downtime blue-green deployments, graceful draining, and automatic rollback. Sounds crazy.
 
-What started out as a simple question turned into hours of research and reading and dealing with scoped-down versions of real systems-engineering problems: DB-enforced state machines, lost-wakeup concurrency bugs, reverse-proxy drain semantics, container networking across host/bridge boundaries, and a real-time log fan-out.
+What started out as a simple question turned into hours of research and reading and dealing with scoped-down versions of real systems-engineering problems: DB-enforced state machines, reverse-proxy drain semantics, container networking across host/bridge boundaries, and a real-time log fan-out.
 
 ## 1. Starting with `git clone`
 
@@ -57,15 +57,71 @@ When v2 passes its health check, we flip traffic using Caddy’s HTTP admin API.
 
 Caddy’s HTTP app is initialized with a `grace_period` of `"15s"`, so reloading a route doesn't sever active connections — new requests simply go to v2 while in-flight requests inside v1 get up to 15 seconds to finish draining cleanly.
 
-Once Caddy accepts the route, a single SQLite transaction promotes v2 from `starting` to `live` and moves v1 from `live` to `standby`, ensuring that v1 does not stop immediately. Then a background "soak watcher" starts for the soak period (two minutes by default). Every five seconds it checks that v2 is still alive and running (error codes `< 500`).
+Once Caddy accepts the route, a single SQLite transaction promotes v2 from `starting` to `live` and moves v1 from `live` to `standby`, ensuring that v1 does not stop immediately. Then a background "soak watcher" starts for the soak period (two minutes by default). Every five seconds it checks that v2 is still alive and running (status codes `< 500`).
 
-If v2 crashes or fails 3 consecutive pings during a soak, the watcher acquires a lock, patches Caddy back to v1's container name, atomically updates SQLite, and sends `SIGTERM` to v2. Because v1 was kept warm, rollback takes milliseconds.
+If v2 crashes or fails 3 consecutive pings during the soak, the watcher acquires a lock, patches Caddy back to v1's container name, atomically updates SQLite, and sends `SIGTERM` to v2. Because v1 was kept warm, rollback takes milliseconds.
 
 If v2 stays healthy for the entire soak period, the watcher ensures at least the 15-second drain floor has elapsed, calls a guarded update (`WHERE status = 'standby'`), and only if that has completed does it send `SIGTERM` via Docker (`ContainerStop` is the function name in the Moby repo if it interests you) and remove v1.
 
+<figure class="diagram">
+  <svg viewBox="0 0 660 256" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Deployment state machine enforced by SQLite partial unique indexes">
+    <defs>
+      <marker id="arr-paas" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ink)"/>
+      </marker>
+      <marker id="arr-paas-soft" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--soft)"/>
+      </marker>
+    </defs>
+    <text x="56" y="44" text-anchor="middle" font-family="Geist Mono, monospace" font-size="9.5" fill="var(--soft)">1 QUEUED</text>
+    <rect x="14" y="56" width="84" height="38" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.2"/>
+    <text x="56" y="79" text-anchor="middle" font-family="Geist Mono, monospace" font-size="11.5" fill="var(--ink)">queued</text>
+    <rect x="122" y="22" width="232" height="86" fill="var(--surface)" stroke="var(--ink)" stroke-dasharray="4 3" stroke-width="1"/>
+    <text x="238" y="39" text-anchor="middle" font-family="Geist Mono, monospace" font-size="9.5" fill="var(--soft)">AT MOST ONE ACTIVE</text>
+    <rect x="134" y="56" width="86" height="38" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.2"/>
+    <text x="177" y="79" text-anchor="middle" font-family="Geist Mono, monospace" font-size="11.5" fill="var(--ink)">building</text>
+    <rect x="256" y="56" width="86" height="38" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.2"/>
+    <text x="299" y="79" text-anchor="middle" font-family="Geist Mono, monospace" font-size="11.5" fill="var(--ink)">starting</text>
+    <text x="456" y="44" text-anchor="middle" font-family="Geist Mono, monospace" font-size="9.5" fill="var(--soft)">1 LIVE</text>
+    <rect x="416" y="56" width="80" height="38" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.5"/>
+    <text x="456" y="79" text-anchor="middle" font-family="Geist Mono, monospace" font-size="11.5" fill="var(--ink)">live</text>
+    <rect x="14" y="184" width="84" height="38" fill="var(--bg)" stroke="var(--soft)" stroke-dasharray="3 3" stroke-width="1.1"/>
+    <text x="56" y="207" text-anchor="middle" font-family="Geist Mono, monospace" font-size="11" fill="var(--soft)">superseded</text>
+    <rect x="192" y="184" width="92" height="38" fill="var(--bg)" stroke="var(--soft)" stroke-dasharray="3 3" stroke-width="1.1"/>
+    <text x="238" y="207" text-anchor="middle" font-family="Geist Mono, monospace" font-size="11" fill="var(--soft)">failed</text>
+    <rect x="416" y="184" width="80" height="38" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.2"/>
+    <text x="456" y="207" text-anchor="middle" font-family="Geist Mono, monospace" font-size="11.5" fill="var(--ink)">standby</text>
+    <text x="456" y="238" text-anchor="middle" font-family="Geist Mono, monospace" font-size="9.5" fill="var(--soft)">1 STANDBY</text>
+    <rect x="576" y="184" width="70" height="38" fill="var(--bg)" stroke="var(--soft)" stroke-dasharray="3 3" stroke-width="1.1"/>
+    <text x="611" y="207" text-anchor="middle" font-family="Geist Mono, monospace" font-size="11" fill="var(--soft)">stopped</text>
+    <line x1="98" y1="75" x2="130" y2="75" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#arr-paas)"/>
+    <line x1="220" y1="75" x2="252" y2="75" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#arr-paas)"/>
+    <line x1="342" y1="75" x2="412" y2="75" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#arr-paas)"/>
+    <text x="377" y="66" text-anchor="middle" font-family="Geist Mono, monospace" font-size="10" fill="var(--soft)">cutover</text>
+    <line x1="56" y1="94" x2="56" y2="180" stroke="var(--soft)" stroke-width="1.1" stroke-dasharray="4 3" marker-end="url(#arr-paas-soft)"/>
+    <text x="64" y="138" font-family="Geist Mono, monospace" font-size="9.5" fill="var(--soft)">newer push</text>
+    <text x="64" y="151" font-family="Geist Mono, monospace" font-size="9.5" fill="var(--soft)">arrives</text>
+    <path d="M 177 94 L 177 146 L 299 146 L 299 94" fill="none" stroke="var(--soft)" stroke-width="1.1" stroke-dasharray="4 3"/>
+    <line x1="238" y1="146" x2="238" y2="180" stroke="var(--soft)" stroke-width="1.1" stroke-dasharray="4 3" marker-end="url(#arr-paas-soft)"/>
+    <text x="238" y="125" text-anchor="middle" font-family="Geist Mono, monospace" font-size="9.5" fill="var(--soft)">error / crash</text>
+    <text x="238" y="137" text-anchor="middle" font-family="Geist Mono, monospace" font-size="9.5" fill="var(--soft)">or timeout</text>
+    <path d="M 416 88 L 364 88 L 364 203 L 288 203" fill="none" stroke="var(--soft)" stroke-width="1.1" stroke-dasharray="4 3" marker-end="url(#arr-paas-soft)"/>
+    <text x="326" y="218" text-anchor="middle" font-family="Geist Mono, monospace" font-size="9.5" fill="var(--soft)">soak fail</text>
+    <line x1="476" y1="94" x2="476" y2="180" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#arr-paas)"/>
+    <text x="484" y="136" font-family="Geist Mono, monospace" font-size="9.5" fill="var(--soft)">replaced by v2</text>
+    <text x="484" y="149" font-family="Geist Mono, monospace" font-size="9.5" fill="var(--soft)">(kept warm)</text>
+    <line x1="436" y1="184" x2="436" y2="98" stroke="var(--ink)" stroke-width="1.1" stroke-dasharray="4 3" marker-end="url(#arr-paas)"/>
+    <text x="430" y="143" text-anchor="end" font-family="Geist Mono, monospace" font-size="9.5" fill="var(--soft)">rollback</text>
+    <line x1="496" y1="203" x2="572" y2="203" stroke="var(--ink)" stroke-width="1.1" marker-end="url(#arr-paas)"/>
+    <text x="536" y="194" text-anchor="middle" font-family="Geist Mono, monospace" font-size="9.5" fill="var(--soft)">soak ok</text>
+    <text x="536" y="217" text-anchor="middle" font-family="Geist Mono, monospace" font-size="9.5" fill="var(--soft)">+ 15s drain</text>
+  </svg>
+  <figcaption>Fig 1. Deployment lifecycle enforced structurally by SQLite partial unique indexes—at most one queued, one active, one live, and one warm standby deployment per service.</figcaption>
+</figure>
+
 ## 4. Streaming Live Logs via SSE
 
-I had never built an SSE streamer before this project, and I was pleasantly surprised by how lightweight it is. There's no protocol upgrade like WebSockets — it's just a plain HTTP `GET` response with `Content-Type: text/event-stream` that stays open while the server writes framed text blocks and calls `Flush()` via Go's `http.ResponseController`. I used Gemini Neon exclusively for the frontend. I cannot write frontend code to save my life.
+I had never built an SSE streamer before this project, and I was pleasantly surprised by how lightweight it is. There's no protocol upgrade like WebSockets — it's just a plain HTTP `GET` response with `Content-Type: text/event-stream` that stays open while the server writes framed text blocks and calls `Flush()` via Go's `http.ResponseController`. I used Gemini exclusively for the frontend. I cannot write frontend code to save my life.
 
 Some problems include:
 
